@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سامانه ثبت‌نام آنلاین کانون — دمو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#231F20;
+    --paper:#FAF6EE;
+    --card:#FFFDF8;
+    --border:#E4DCC8;
+    --lapis:#1F3F66;
+    --lapis-dark:#152B47;
+    --gold:#C08A2E;
+    --gold-light:#E8C77E;
+    --green:#4B7B4B;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Vazirmatn', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+  }
+  header.site-header{
+    background:var(--lapis);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  header.site-header::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,.05) 25%, transparent 25%);
+    background-size:24px 24px;
+    pointer-events:none;
+  }
+  .header-inner{
+    position:relative;
+    max-width:1080px;
+    margin:0 auto;
+    padding:22px 20px 18px;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;}
+  .brand h1{font-size:22px; font-weight:900; margin:0;}
+  .brand span{font-size:13px; opacity:.8;}
+  .gold-rule{height:3px; background:linear-gradient(90deg, var(--gold-light), var(--gold), var(--gold-light)); margin-top:14px; border-radius:2px;}
+
+  nav.role-tabs{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 20px;
+    display:flex;
+    gap:8px;
+    margin-top:-1px;
+    background:var(--paper);
+    border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:10;
+  }
+  .role-tab{
+    border:none;
+    background:none;
+    padding:14px 16px;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    color:#8a8072;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  .role-tab.active{ color:var(--lapis); border-bottom-color:var(--gold); }
+
+  main{max-width:1080px; margin:0 auto; padding:24px 20px 60px;}
+  .panel.hidden{display:none;}
+
+  .toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+  .toolbar h2{font-size:18px; margin:0;}
+  #reset-demo{
+    border:1px solid var(--border); background:var(--card); color:#8a8072;
+    padding:8px 14px; border-radius:20px; font-family:inherit; font-size:12px; cursor:pointer;
+  }
+
+  .layout{display:grid; grid-template-columns:1fr; gap:24px;}
+  @media(min-width:900px){ .layout{grid-template-columns:2.2fr 1fr;} }
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:16px;}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:16px; display:flex; flex-direction:column; gap:8px;
+  }
+  .card-head h3{margin:4px 0 0; font-size:17px;}
+  .tag{
+    display:inline-block; font-size:11px; font-weight:700; color:var(--lapis);
+    background:#EAF0F6; padding:3px 10px; border-radius:20px;
+  }
+  .meta{font-size:12.5px; color:#6b6357; margin:0;}
+  .desc{font-size:13px; color:#4c463c; margin:4px 0;}
+  .beads{display:flex; flex-wrap:wrap; gap:4px; margin:4px 0;}
+  .bead{width:9px; height:9px; border-radius:50%; border:1.5px solid var(--gold); display:inline-block;}
+  .bead.filled{background:var(--gold);}
+  .card-foot{display:flex; justify-content:space-between; align-items:center; margin-top:6px;}
+  .price{font-weight:700; font-size:13px; color:var(--lapis-dark);}
+
+  .btn{border:none; border-radius:10px; padding:9px 14px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;}
+  .btn-primary{background:var(--lapis); color:#fff;}
+  .btn-primary:hover{background:var(--lapis-dark);}
+  .btn-secondary{background:var(--gold); color:#fff;}
+  .btn-outline{background:transparent; border:1px solid var(--lapis); color:var(--lapis);}
+  .btn-muted{background:#eee; color:#999; cursor:not-allowed;}
+
+  .side-box{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px;
+  }
+  .side-box h3{margin:0 0 10px; font-size:14px; color:var(--lapis-dark);}
+  .cert{background:#F3F8F1; border:1px solid #d8e8d3; padding:8px 10px; border-radius:8px; font-size:13px; margin-bottom:6px;}
+  .empty{font-size:12.5px; color:#9a927f;}
+
+  select{
+    width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); font-family:inherit; font-size:13px; background:#fff;
+  }
+  .attend-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 4px; border-bottom:1px solid var(--border); font-size:13.5px;
+  }
+  .attend-label{font-size:11px; color:#6b6357;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px; background:var(--card); border-radius:var(--radius); overflow:hidden;}
+  th,td{padding:10px 12px; text-align:right; border-bottom:1px solid var(--border);}
+  th{background:#EFE9D8; color:var(--lapis-dark); font-size:12px;}
+
+  .stats-row{display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px 20px; text-align:center; min-width:110px;}
+  .stat strong{display:block; font-size:22px; color:var(--lapis);}
+  .stat span{font-size:11.5px; color:#6b6357;}
+
+  .notif{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; padding:8px 0; border-bottom:1px dashed var(--border);}
+  .notif time{color:#9a927f; font-size:10.5px; white-space:nowrap;}
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(21,43,71,.55);
+    display:flex; align-items:center; justify-content:center; z-index:50;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal-box{
+    background:#fff; border-radius:var(--radius); padding:24px; width:90%; max-width:340px; text-align:center;
+  }
+  .modal-box h3{margin:0 0 6px;}
+  .modal-price{font-size:20px; font-weight:900; color:var(--lapis); margin:10px 0 18px;}
+  .modal-actions{display:flex; gap:10px; justify-content:center;}
+  .modal-note{font-size:11px; color:#9a927f; margin-top:14px;}
+
+  #toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:30px; font-size:13px;
+    opacity:0; transition:.25s; pointer-events:none; z-index:60;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .badge-count{
+    background:var(--gold); color:#fff; border-radius:20px; font-size:10px; padding:1px 7px; margin-inline-start:4px;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <h1 id="center-name">کانون</h1>
+      <span id="center-tagline"></span>
+    </div>
+    <div class="gold-rule"></div>
+  </div>
+</header>
+
+<nav class="role-tabs">
+  <button class="role-tab active" data-role="student">دانش‌آموز / والد</button>
+  <button class="role-tab" data-role="mentor">مربی</button>
+  <button class="role-tab" data-role="admin">مدیر کانون</button>
+</nav>
+
+<main>
+
+  <section id="panel-student" class="panel">
+    <div class="toolbar">
+      <h2>کلاس‌های کانون</h2>
+      <button id="reset-demo">بازنشانی دمو</button>
+    </div>
+    <div class="layout">
+      <div id="class-grid" class="grid"></div>
+      <div>
+        <div class="side-box">
+          <h3>🎓 گواهی‌های من</h3>
+          <div id="certificates"></div>
+        </div>
+        <div class="side-box">
+          <h3>🔔 اعلان‌ها <span id="notif-count" class="badge-count">0</span></h3>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-mentor" class="panel hidden">
+    <div class="toolbar"><h2>حضور و غیاب</h2></div>
+    <div class="layout">
+      <div>
+        <div class="side-box">
+          <h3>انتخاب کلاس</h3>
+          <select id="mentor-class-select"></select>
+        </div>
+        <div class="side-box">
+          <h3>لیست دانش‌آموزان و ثبت حضور</h3>
+          <div id="attendance-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-admin" class="panel hidden">
+    <div class="toolbar"><h2>مدیریت کانون</h2></div>
+    <div id="admin-stats" class="stats-row"></div>
+    <table>
+      <thead>
+        <tr><th>کلاس</th><th>مدرس</th><th>ظرفیت</th><th>لیست انتظار</th><th>شهریه</th></tr>
+      </thead>
+      <tbody id="admin-table-body"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<div id="payment-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 id="pm-title">پرداخت</h3>
+    <p style="font-size:12.5px;color:#6b6357;">درگاه پرداخت زرین‌پال (شبیه‌سازی‌شده)</p>
+    <div id="pm-price" class="modal-price"></div>
+    <div class="modal-actions">
+      <button id="pm-confirm" class="btn btn-primary">پرداخت و تأیید</button>
+      <button id="pm-cancel" class="btn btn-outline">انصراف</button>
+    </div>
+    <p class="modal-note">این یک شبیه‌سازی است؛ هیچ تراکنش واقعی انجام نمی‌شود.</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ------------------------------------------------------------
+// سامانه ثبت‌نام آنلاین کانون — نسخه دمو تک‌فایل (بدون سرور، بدون fetch)
+// همه داده‌ها همین‌جا داخل کد قرار دارند و وضعیت در localStorage ذخیره می‌شود.
+// ------------------------------------------------------------
+
+const DATA = {
+  "center": {
+    "name": "کانون فرهنگی‌هنری آفتاب",
+    "tagline": "ثبت‌نام آنلاین کلاس‌ها، بدون صف و بدون کاغذ"
+  },
+  "classes": [
+    { "id":"c1","title":"دف‌نوازی","category":"موسیقی","instructor":"استاد رهنما","ageRange":"۱۰ سال به بالا","capacity":8,"price":850000,"schedule":"شنبه و دوشنبه، ۱۷ تا ۱۸:۳۰","description":"آموزش پایه تا پیشرفته دف‌نوازی با تمرکز بر ریتم‌های سنتی ایرانی." },
+    { "id":"c2","title":"زبان انگلیسی (کودک)","category":"زبان خارجی","instructor":"استاد کریمی","ageRange":"۶ تا ۱۱ سال","capacity":10,"price":1200000,"schedule":"یکشنبه و سه‌شنبه، ۱۶ تا ۱۷:۳۰","description":"آموزش زبان انگلیسی به‌صورت بازی‌محور برای کودکان." },
+    { "id":"c3","title":"زبان انگلیسی (نوجوان)","category":"زبان خارجی","instructor":"استاد کریمی","ageRange":"۱۲ تا ۱۷ سال","capacity":10,"price":1350000,"schedule":"یکشنبه و سه‌شنبه، ۱۸ تا ۱۹:۳۰","description":"تقویت مهارت‌های چهارگانه زبان با آمادگی برای آزمون‌های بین‌المللی." },
+    { "id":"c4","title":"نقاشی پایه","category":"هنرهای تجسمی","instructor":"استاد صادقی","ageRange":"۷ سال به بالا","capacity":12,"price":700000,"schedule":"پنجشنبه، ۱۰ تا ۱۲","description":"آشنایی با اصول ترکیب‌بندی، رنگ و طراحی اولیه." },
+    { "id":"c5","title":"نقاشی حرفه‌ای","category":"هنرهای تجسمی","instructor":"استاد صادقی","ageRange":"۱۴ سال به بالا","capacity":8,"price":950000,"schedule":"پنجشنبه، ۱۴ تا ۱۶","description":"کار روی تکنیک‌های پیشرفته رنگ روغن و آبرنگ برای هنرجویان جدی." },
+    { "id":"c6","title":"هوش مصنوعی","category":"فناوری","instructor":"استاد حق‌دوست و استاد نیک‌بخت","ageRange":"۱۳ سال به بالا","capacity":6,"price":1500000,"schedule":"جمعه، ۹ تا ۱۱","description":"مبانی هوش مصنوعی و کار عملی با ابزارهای هوش مصنوعی روز." },
+    { "id":"c7","title":"خطاطی","category":"هنرهای سنتی","instructor":"استاد امینی","ageRange":"بدون محدودیت سنی","capacity":10,"price":650000,"schedule":"دوشنبه، ۱۶ تا ۱۷:۳۰","description":"آموزش خط نستعلیق از مبانی تا ترکیب‌بندی سطرها." }
+  ],
+  "demoAccounts": {
+    "student": { "name": "سارا محمدی", "phone": "0912xxxxxxx" },
+    "mentor": { "name": "استاد صادقی", "phone": "0935xxxxxxx" },
+    "admin": { "name": "مدیر کانون", "phone": "0910xxxxxxx" }
+  }
+};
+
+const STORAGE_KEY = "kanoon-demo-state-v1";
+let STATE = null;
+let currentRole = "student";
+
+function init() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  STATE = saved ? JSON.parse(saved) : buildFreshState();
+  if (!saved) persist();
+
+  document.getElementById("center-name").textContent = DATA.center.name;
+  document.getElementById("center-tagline").textContent = DATA.center.tagline;
+
+  bindRoleTabs();
+  bindResetButton();
+  renderAll();
+}
+
+function buildFreshState() {
+  const enrollments = {}, waitlist = {}, attendance = {};
+  DATA.classes.forEach(c => { enrollments[c.id]=[]; waitlist[c.id]=[]; attendance[c.id]={}; });
+  return { enrollments, waitlist, attendance, notifications: [] };
+}
+
+function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); }
+function classById(id){ return DATA.classes.find(c => c.id === id); }
+function seatsTaken(id){ return STATE.enrollments[id].length; }
+function seatsLeft(id){ const c=classById(id); return c.capacity - seatsTaken(id); }
+
+function addNotification(text){
+  STATE.notifications.unshift({ text, time: new Date().toLocaleTimeString("fa-IR") });
+  STATE.notifications = STATE.notifications.slice(0, 20);
+}
+
+function toast(msg){
+  const box = document.getElementById("toast");
+  box.textContent = msg;
+  box.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => box.classList.remove("show"), 3200);
+}
+
+function formatPrice(n){ return n.toLocaleString("fa-IR") + " تومان"; }
+
+function bindRoleTabs(){
+  document.querySelectorAll(".role-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentRole = btn.dataset.role;
+      document.querySelectorAll(".role-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAll();
+    });
+  });
+}
+
+function bindResetButton(){
+  document.getElementById("reset-demo").addEventListener("click", () => {
+    if (confirm("همه اطلاعات دمو (ثبت‌نامی‌ها، لیست انتظار، حضور و غیاب) پاک شود؟")) {
+      STATE = buildFreshState();
+      persist();
+      toast("داده‌های دمو بازنشانی شد");
+      renderAll();
+    }
+  });
+}
+
+function renderAll(){
+  document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+  document.getElementById(`panel-${currentRole}`).classList.remove("hidden");
+  if (currentRole === "student") renderStudentPanel();
+  if (currentRole === "mentor") renderMentorPanel();
+  if (currentRole === "admin") renderAdminPanel();
+  renderNotifications();
+}
+
+function renderStudentPanel(){
+  const grid = document.getElementById("class-grid");
+  grid.innerHTML = "";
+
+  DATA.classes.forEach(c => {
+    const left = seatsLeft(c.id);
+    const full = left <= 0;
+    const already = STATE.enrollments[c.id].some(s => s.phone === DATA.demoAccounts.student.phone);
+    const onWaitlist = STATE.waitlist[c.id].some(s => s.phone === DATA.demoAccounts.student.phone);
+
+    const beads = Array.from({ length: c.capacity }, (_, i) =>
+      `<span class="bead ${i < seatsTaken(c.id) ? "filled" : ""}"></span>`
+    ).join("");
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="tag">${c.category}</span>
+        <h3>${c.title}</h3>
+      </div>
+      <p class="meta">مدرس: ${c.instructor} · رده سنی: ${c.ageRange}</p>
+      <p class="meta">${c.schedule}</p>
+      <p class="desc">${c.description}</p>
+      <div class="beads" title="${seatsTaken(c.id)} از ${c.capacity} ظرفیت پر شده">${beads}</div>
+      <div class="card-foot">
+        <span class="price">${formatPrice(c.price)}</span>
+        ${
+          already
+            ? `<button class="btn btn-outline" data-action="cancel" data-id="${c.id}">انصراف</button>`
+            : onWaitlist
+            ? `<button class="btn btn-muted" disabled>در لیست انتظار</button>`
+            : full
+            ? `<button class="btn btn-secondary" data-action="waitlist" data-id="${c.id}">افزودن به لیست انتظار</button>`
+            : `<button class="btn btn-primary" data-action="enroll" data-id="${c.id}">ثبت‌نام و پرداخت</button>`
+        }
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll("button[data-action]").forEach(btn => {
+    btn.addEventListener("click", () => handleStudentAction(btn.dataset.action, btn.dataset.id));
+  });
+
+  renderCertificates();
+}
+
+function handleStudentAction(action, classId){
+  const student = DATA.demoAccounts.student;
+  const c = classById(classId);
+
+  if (action === "enroll") {
+    openPaymentModal(c, () => {
+      STATE.enrollments[classId].push({ name: student.name, phone: student.phone });
+      addNotification(`پرداخت شما برای کلاس «${c.title}» تأیید شد و ثبت‌نام قطعی شد.`);
+      persist();
+      toast(`ثبت‌نام در «${c.title}» با موفقیت انجام شد ✅`);
+      renderAll();
+    });
+  }
+
+  if (action === "waitlist") {
+    STATE.waitlist[classId].push({ name: student.name, phone: student.phone });
+    addNotification(`کلاس «${c.title}» تکمیل ظرفیت است؛ نام شما در لیست انتظار ثبت شد.`);
+    persist();
+    toast("به لیست انتظار اضافه شدید");
+    renderAll();
+  }
+
+  if (action === "cancel") {
+    STATE.enrollments[classId] = STATE.enrollments[classId].filter(s => s.phone !== student.phone);
+    promoteFromWaitlist(classId);
+    persist();
+    toast(`انصراف از «${c.title}» ثبت شد`);
+    renderAll();
+  }
+}
+
+function promoteFromWaitlist(classId){
+  if (seatsLeft(classId) <= 0) return;
+  const next = STATE.waitlist[classId].shift();
+  if (next) {
+    STATE.enrollments[classId].push(next);
+    const c = classById(classId);
+    addNotification(`یک جای خالی در کلاس «${c.title}» آزاد شد و به «${next.name}» اختصاص یافت (پیامک اطلاع‌رسانی ارسال شد).`);
+  }
+}
+
+function renderCertificates(){
+  const box = document.getElementById("certificates");
+  const student = DATA.demoAccounts.student;
+  const finished = DATA.classes.filter(c => {
+    const att = STATE.attendance[c.id];
+    const enrolled = STATE.enrollments[c.id].some(s => s.phone === student.phone);
+    return enrolled && att[student.name] === true;
+  });
+
+  box.innerHTML = finished.length
+    ? finished.map(c => `<div class="cert">🎓 گواهی «${c.title}» صادر شد</div>`).join("")
+    : `<p class="empty">هنوز گواهی‌ای صادر نشده است. پس از ثبت حضور توسط مربی، گواهی اینجا نمایش داده می‌شود.</p>`;
+}
+
+function openPaymentModal(c, onSuccess){
+  const modal = document.getElementById("payment-modal");
+  document.getElementById("pm-title").textContent = `پرداخت کلاس «${c.title}»`;
+  document.getElementById("pm-price").textContent = formatPrice(c.price);
+  modal.classList.remove("hidden");
+
+  const confirmBtn = document.getElementById("pm-confirm");
+  const cancelBtn = document.getElementById("pm-cancel");
+
+  const cleanup = () => {
+    modal.classList.add("hidden");
+    confirmBtn.removeEventListener("click", onConfirm);
+    cancelBtn.removeEventListener("click", cleanup);
+  };
+  const onConfirm = () => { cleanup(); onSuccess(); };
+  confirmBtn.addEventListener("click", onConfirm);
+  cancelBtn.addEventListener("click", cleanup);
+}
+
+function renderMentorPanel(){
+  const select = document.getElementById("mentor-class-select");
+  if (!select.dataset.bound) {
+    DATA.classes.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.title;
+      select.appendChild(opt);
+    });
+    select.addEventListener("change", renderAttendanceList);
+    select.dataset.bound = "1";
+  }
+  renderAttendanceList();
+}
+
+function renderAttendanceList(){
+  const select = document.getElementById("mentor-class-select");
+  const classId = select.value || DATA.classes[0].id;
+  select.value = classId;
+
+  const list = document.getElementById("attendance-list");
+  const students = STATE.enrollments[classId];
+
+  if (students.length === 0) {
+    list.innerHTML = `<p class="empty">هنوز دانش‌آموزی در این کلاس ثبت‌نام نکرده است.</p>`;
+    return;
+  }
+
+  list.innerHTML = students.map(s => {
+    const present = STATE.attendance[classId][s.name] === true;
+    return `
+      <label class="attend-row">
+        <span>${s.name}</span>
+        <input type="checkbox" data-class="${classId}" data-student="${s.name}" ${present ? "checked" : ""}/>
+        <span class="attend-label">حاضر</span>
+      </label>
+    `;
+  }).join("");
+
+  list.querySelectorAll("input[type=checkbox]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      STATE.attendance[cb.dataset.class][cb.dataset.student] = cb.checked;
+      persist();
+      toast("وضعیت حضور و غیاب ذخیره شد");
+    });
+  });
+}
+
+function renderAdminPanel(){
+  const body = document.getElementById("admin-table-body");
+  body.innerHTML = DATA.classes.map(c => `
+    <tr>
+      <td>${c.title}</td>
+      <td>${c.instructor}</td>
+      <td>${seatsTaken(c.id)} / ${c.capacity}</td>
+      <td>${STATE.waitlist[c.id].length}</td>
+      <td>${formatPrice(c.price)}</td>
+    </tr>
+  `).join("");
+
+  const totalEnrolled = DATA.classes.reduce((sum, c) => sum + seatsTaken(c.id), 0);
+  const totalWaiting = DATA.classes.reduce((sum, c) => sum + STATE.waitlist[c.id].length, 0);
+  document.getElementById("admin-stats").innerHTML = `
+    <div class="stat"><strong>${DATA.classes.length}</strong><span>کلاس فعال</span></div>
+    <div class="stat"><strong>${totalEnrolled}</strong><span>ثبت‌نام قطعی</span></div>
+    <div class="stat"><strong>${totalWaiting}</strong><span>در لیست انتظار</span></div>
+  `;
+}
+
+function renderNotifications(){
+  const box = document.getElementById("notif-list");
+  box.innerHTML = STATE.notifications.length
+    ? STATE.notifications.map(n => `<div class="notif"><span>${n.text}</span><time>${n.time}</time></div>`).join("")
+    : `<p class="empty">اعلانی وجود ندارد.</p>`;
+  document.getElementById("notif-count").textContent = STATE.notifications.length;
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
